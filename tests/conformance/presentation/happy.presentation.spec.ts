@@ -987,7 +987,10 @@ describe(`[${testConfig.name}] Credential Presentation Tests`, () => {
         "→ Checking RP accepted and evaluated the encrypted response...",
       );
       expect(redirectUriResult.success).toBe(true);
-      expect(redirectUriResult.response?.responseCode).toBeDefined();
+      // response_code comes with redirect_uri, returned only in the Same Device Flow.
+      if (isSameDeviceFlow) {
+        expect(redirectUriResult.response?.responseCode).toBeDefined();
+      }
       log.debug("  ✅ RP accepted the encrypted authorization response");
 
       testSuccess = true;
