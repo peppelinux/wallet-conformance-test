@@ -26,8 +26,9 @@ export async function prepareCredentials(
       `Credential query missing for credential_query_id ${credentialQueryId}`,
     );
 
-  // OpenID4VP DCQL: when `multiple` is absent/false, vp_token[id] MUST be a
-  // single string. Only `multiple: true` allows a non-empty string array.
+  // Only `multiple: true` allows more than one presentation. IT-Wallet 1.4.7
+  // (remote-flow, Authorization Response) accepts a single presentation or an
+  // array; we always send an array, the form every verifier must accept.
   const allowMultiple = queryCredential.multiple === true;
   const credentialsToPresent = allowMultiple
     ? validCredentials
@@ -85,8 +86,6 @@ export async function prepareCredentials(
   }
 
   return {
-    [credentialQueryId]: allowMultiple
-      ? ([first, ...rest] as [string, ...string[]])
-      : first,
+    [credentialQueryId]: [first, ...rest] as [string, ...string[]],
   };
 }
